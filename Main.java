@@ -40,6 +40,9 @@ public class Main {
             form.add(jobTitleField);
             form.add(addButton);
 
+            JTextArea savedJobs = new JTextArea();
+            savedJobs.setEditable(false);
+
             // Register the click handler now. Its code runs each time Add job is clicked.
             addButton.addActionListener(event -> { // Read what the user typed when they clicked the button.
                 String company = companyField.getText().trim();
@@ -62,16 +65,13 @@ public class Main {
                     insert.setString(1, company);
                     insert.setString(2, jobTitle);
                     insert.executeUpdate(); // Save one row in the applications table.
+                    savedJobs.append(jobTitle + " at " + company + "\n"); // update after adding
 
                     JOptionPane.showMessageDialog(window, "Saved: " + jobTitle + " at " + company);
                 } catch (SQLException error) {
                     JOptionPane.showMessageDialog(window, "Could not save job: " + error.getMessage());
                 }
             });
-
-            
-            JTextArea savedJobs = new JTextArea();
-            savedJobs.setEditable(false);
 
             window.add(form, BorderLayout.NORTH);
             window.add(new JScrollPane(savedJobs), BorderLayout.CENTER);
