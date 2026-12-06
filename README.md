@@ -1,6 +1,7 @@
 # Job Application Tracker
 
 A Java Swing desktop app for keeping track of job applications. Each application has a company, job title, status and optional application date. Jobs are saved locally in SQLite and loaded the next time the app opens.
+![Job tracker showing applications, statuses and application dates](tracker.png)
 
 ## Using the tracker
 
