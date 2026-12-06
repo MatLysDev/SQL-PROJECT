@@ -1,4 +1,9 @@
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Statement;
+
 import java.awt.GridLayout;
+import java.io.IOException;
 import java.awt.BorderLayout;
 
 import java.sql.Connection;
@@ -22,6 +27,19 @@ import javax.swing.SwingUtilities;
 // A desktop job tracker that saves applications to a local SQLite database.
 public class Main {
     public static void main(String[] args) {
+    // Set up the applications table before the window tries to load saved jobs.
+        try (Connection db = DriverManager.getConnection("jdbc:sqlite:jobs.db");
+             Statement setup = db.createStatement()) {
+
+            String setupSql = Files.readString(Path.of("applications.sql"));
+            setup.executeUpdate(setupSql);
+
+        } catch (IOException | SQLException error) {
+            JOptionPane.showMessageDialog(null, "Could not set up the database: " + error.getMessage());
+            return;
+        }
+
+
         SwingUtilities.invokeLater(() -> {    // used to initlaise click, typing and other
             JFrame window = new JFrame("Job Tracker");  // new window
             window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // program exit when you close the window
