@@ -1,3 +1,7 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 // initiate comp for ui
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -25,17 +29,31 @@ public class Main {
             form.add(new JLabel("Job title"));
             form.add(jobTitleField);
             form.add(addButton);
-
-            addButton.addActionListener(event -> { // if button pressed do following
-                String company = companyField.getText().trim(); // .trim will remove empty space at end
+            
+            addButton.addActionListener(event -> { // Read what the user typed when they clicked the button.
+                String company = companyField.getText().trim();
                 String jobTitle = jobTitleField.getText().trim();
 
-                if (company.isEmpty() || jobTitle.isEmpty()) { // handel missing cases 
-                    JOptionPane.showMessageDialog(window, "Company and/or Job title missing");
+                if (company.isEmpty() || jobTitle.isEmpty()) {
+                    JOptionPane.showMessageDialog(window, "Enter a company and a job title.");
                     return;
                 }
 
-                JOptionPane.showMessageDialog(window, jobTitle + " at " + company); //temporary display
+                // Each question mark is a slot for one value from the form.
+                String sql = "INSERT INTO applications (company, job_title) VALUES (?, ?)";
+
+                // Open jobs.db and prepare the SQL command.
+                try (Connection db = DriverManager.getConnection("jdbc:sqlite:jobs.db");
+                     PreparedStatement insert = db.prepareStatement(sql)) {
+
+                    insert.setString(1, company);
+                    insert.setString(2, jobTitle);
+                    insert.executeUpdate(); // Save one row in the applications table.
+
+                    JOptionPane.showMessageDialog(window, "Saved: " + jobTitle + " at " + company);
+                } catch (SQLException error) {
+                    JOptionPane.showMessageDialog(window, "Could not save job: " + error.getMessage());
+                }
             });
 
             window.add(form);
